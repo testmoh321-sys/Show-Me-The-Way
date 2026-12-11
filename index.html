@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أرني الطريق</title>
+<meta name="claude:search" content="A calm, interactive mobile app prototype that introduces Islam to people who know little about it. The visitor picks one of four languages, answers a few short questions, then reads short answers to common questions, each with a Quran verse revealed word by word. The background moves from a night sky to dawn as they read, with a glowing path and a rising sun.">
+<meta name="theme-color" content="#0a1430">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أرني الطريق">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed and tender: a quiet companion, never a sales pitch
+   IDEA a night walk that ends at dawn: each answer read lights more of the path
+   PICTURE full-screen sky: stars, a faint 8-point star lattice, hills and a road that glows as the sun rises
+   COLOUR deep night blue #0a1430 to dawn gold #f0b878, cream ink #f6efe2, gold accent #e8c27a
+   TYPE Amiri for titles and verses, Noto Sans Arabic / Noto Sans for reading
+   LAYOUT one calm column (max 560px) over the sky; on phones it fills the width */
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+:root{color-scheme:dark;--p:0;--ink:#f6efe2;--soft:#c9c2b3;--gold:#e8c27a;--line:rgba(246,239,226,.22);transition:--p 2.8s cubic-bezier(.3,.6,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0a1430;color:var(--ink);font:17px/1.75 "Noto Sans Arabic","Noto Sans",system-ui,sans-serif;overflow-x:clip}
+:lang(en) body,:lang(es) body,:lang(fil) body{font-family:"Noto Sans",system-ui,sans-serif;line-height:1.65}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.w{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,color-mix(in oklab,#0a1430,#3b5aa0 calc(var(--p)*100%)) 0%,color-mix(in oklab,#14214a,#e9a873 calc(var(--p)*100%)) 72%,color-mix(in oklab,#1c2a55,#f6d39a calc(var(--p)*100%)) 100%)}
+#sky svg{position:absolute;inset:0;width:100%;height:100%}
+#stars{opacity:calc(1 - var(--p)*.92)}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+#lattice{animation:breathe 14s ease-in-out infinite;transform-origin:200px 400px}
+@keyframes breathe{50%{transform:scale(1.04);opacity:.75}}
+#sun{transform:translateY(calc((1 - var(--p))*330px))}
+#road-lit{stroke-dashoffset:calc((1 - var(--p))*600px)}
+</style>
+<div id="sky" aria-hidden="true">
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
+<defs>
+<pattern id="star8" width="56" height="56" patternUnits="userSpaceOnUse">
+<g fill="none" stroke="#e8c27a" stroke-width=".8"><rect x="16" y="16" width="24" height="24"/><rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)"/><circle cx="28" cy="28" r="5"/></g>
+</pattern>
+<radialGradient id="sunG"><stop offset="0" stop-color="#fff3d1"/><stop offset=".45" stop-color="#f6c978"/><stop offset="1" stop-color="#f6c978" stop-opacity="0"/></radialGradient>
+<linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2850"/><stop offset="1" stop-color="#0d1630"/></linearGradient>
+<linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121d3e"/><stop offset="1" stop-color="#070d22"/></linearGradient>
+</defs>
+<rect id="lattice" width="400" height="800" fill="url(#star8)" opacity=".07"/>
+<g id="stars"></g>
+<g id="sun"><circle cx="250" cy="560" r="120" fill="url(#sunG)" opacity=".9"/><circle cx="250" cy="560" r="34" fill="#fff1c9"/></g>
+<path d="M0 640 C70 600 130 615 200 628 C270 640 330 600 400 612 V800 H0Z" fill="url(#hillA)"/>
+<path d="M0 690 C90 660 160 700 240 684 C310 670 360 690 400 680 V800 H0Z" fill="url(#hillB)"/>
+<path d="M190 800 C215 760 160 735 205 710 C240 690 215 668 246 650" fill="none" stroke="#f6efe2" stroke-opacity=".12" stroke-width="7" stroke-linecap="round"/>
+<path id="road-lit" pathLength="600" d="M190 800 C215 760 160 735 205 710 C240 690 215 668 246 650" fill="none" stroke="#f6d39a" stroke-width="4" stroke-linecap="round" stroke-dasharray="600"/>
+</svg>
+</div>
+
+<style>
+.shell{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top,0px)) 16px max(20px,env(safe-area-inset-bottom,0px))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;width:100%;margin:0 auto;padding:6px 4px 14px}
+.brand{font:700 20px/1 Amiri,serif;color:var(--gold);letter-spacing:.01em}
+.bar-r{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
+.bar-r button{background:none;border:1px solid var(--line);color:var(--soft);font:inherit;font-size:14px;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.bar-r button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{flex:1;display:flex;align-items:center;max-width:560px;width:100%;margin:0 auto;outline:none}
+.scr{width:100%;background:rgba(8,14,34,.62);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(232,194,122,.18);border-radius:22px;padding:clamp(22px,5vw,34px);transition:opacity .38s ease,transform .38s ease}
+.scr.out{opacity:0;transform:translateY(-10px)}
+.rv{opacity:0;transform:translateY(12px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+h1,h2{font:700 clamp(25px,6vw,32px)/1.3 Amiri,serif;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,40px);color:var(--gold)}
+p{margin:0 0 14px}
+.sub{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:12px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(246,239,226,.06);color:var(--ink);font:inherit;font-size:16px;text-align:start;cursor:pointer;transition:border-color .25s,background .25s,transform .15s}
+.opt:hover{border-color:var(--gold);background:rgba(232,194,122,.1)}
+.opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.opt:active{transform:scale(.985)}
+.opt .ar{font-size:13px;color:var(--soft)}
+.opt.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:600;justify-content:center}
+.opt.main:hover{background:#f2d398}
+.chev{opacity:.6;flex:none}
+[dir=rtl] .chev{transform:scaleX(-1)}
+.more{margin-top:26px;font-size:15px;color:var(--gold)}
+.verse{margin:22px 0 6px;padding:18px 18px 14px;border-radius:16px;background:rgba(232,194,122,.08);border:1px solid rgba(232,194,122,.22);direction:rtl;text-align:center}
+.verse .q{font:400 clamp(22px,5.4vw,27px)/2 Amiri,serif;color:#fbf2de}
+.w{display:inline-block;opacity:0;transform:translateY(6px);animation:up .8s ease forwards;margin-inline:.12em}
+.ref{font-size:13px;color:var(--soft);margin-top:4px}
+.vt{direction:ltr;text-align:start;font-size:15px;color:var(--soft);font-style:italic;margin:10px 0 0}
+[dir=rtl] .vt{direction:rtl}
+.pause{display:flex;justify-content:center;gap:8px;margin:18px 0 0}
+.pause i{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.5;animation:dot 1.6s ease-in-out infinite}
+.pause i:nth-child(2){animation-delay:.2s}.pause i:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{opacity:1;transform:scale(1.3)}}
+.note{font-size:13px;color:var(--soft);border-inline-start:2px solid var(--gold);padding-inline-start:10px;margin-bottom:16px}
+.foot{max-width:560px;width:100%;margin:14px auto 0;text-align:center;font-size:13px;color:rgba(246,239,226,.6)}
+</style>
+<div class="shell">
+<header class="bar"><span class="brand" id="brand">أرني الطريق</span><div class="bar-r"><span id="count"></span><button type="button" id="home">↺</button></div></header>
+<main id="app" tabindex="-1" aria-live="polite"></main>
+<p class="foot" id="foot">نسخة تجريبية · النصوص مسودة وتحتاج مراجعة</p>
+</div>
+
+<script>
+{
+const T={
+ar:{name:'أرني الطريق',home:'البداية',foot:'نسخة تجريبية · النصوص مسودة وتحتاج مراجعة',introTitle:'قبل أن نبدأ',introText:'سنسألك بعض الأسئلة القصيرة لنعرض لك ما يناسبك. لا توجد إجابة صحيحة أو خاطئة.',start:'ابدأ',
+q1:'هل أنت مسلم؟',q1a:['نعم','لا','أفكّر في الإسلام'],thinkTitle:'يسعدنا أنك هنا',thinkText:'خذ وقتك، وسنمشي معك خطوة خطوة.',cont:'متابعة',
+q2:'هل تعرف شيئاً عن الإسلام؟',q2a:['لا أعرف شيئاً','أعرف القليل','أعرف الكثير'],
+q3:'ما تعرفه عن الإسلام، هل سمعته من المسلمين أنفسهم أم سمعته عنهم من غيرهم؟',q3a:['من المسلمين أنفسهم','من غيرهم (الأخبار، الإنترنت، الناس)','من الاثنين','لم أسمع شيئاً تقريباً'],
+q4:'ما شعورك تجاه الإسلام؟',q4a:['أحبه','محايد','لا أحبه'],
+feel:['هذا يسعدنا. لنبدأ معاً رحلة قصيرة.','شكراً لك. لنتعرّف معاً على بعض الحقائق، وأنت تحكم بنفسك.','شكراً لصراحتك. ربما سمعت أشياء كثيرة عن الإسلام؛ لنقرأ الحقائق بهدوء، وأنت تحكم بنفسك.'],
+more:'تريد أن تعرف أكثر؟',stage2Title:'أتممت المرحلة الأولى',stage2Text:'في المرحلة الثانية ستقرأ من القرآن بنفسك، مع وقفات قصيرة تشرح لك ما تقرأ.',soon:'قريباً',
+muslimTitle:'مرحباً بك',muslimText:'مسار المسلم: قراءة القرآن، ومشاركة التطبيق مع صديق بلغته.',
+backTitle:'أهلاً بك من جديد',backText:'قرأت {n} من {t}. هل تريد أن تكمل من حيث توقفت؟',resume:'أكمل',restart:'ابدأ من جديد',note:''},
+en:{name:'Show Me The Way',home:'Start',foot:'Prototype · draft texts, to be reviewed',introTitle:'Before we start',introText:'We will ask you a few short questions to show you what suits you. There are no right or wrong answers.',start:'Start',
+q1:'Are you Muslim?',q1a:['Yes','No','I am thinking about Islam'],thinkTitle:'We are glad you are here',thinkText:'Take your time. We will walk with you step by step.',cont:'Continue',
+q2:'Do you know anything about Islam?',q2a:['Nothing','A little','A lot'],
+q3:'What you know about Islam: did you hear it from Muslims themselves, or about them from others?',q3a:['From Muslims themselves','From others (news, internet, people)','Both','I have hardly heard anything'],
+q4:'How do you feel about Islam?',q4a:['I like it','Neutral','I do not like it'],
+feel:['That makes us happy. Let us begin a short journey together.','Thank you. Let us look at some facts together, and you decide for yourself.','Thank you for your honesty. You may have heard many things about Islam. Let us read the facts calmly, and you decide for yourself.'],
+more:'Want to know more?',stage2Title:'You finished the first stage',stage2Text:'In the second stage you will read from the Quran yourself, with short pauses that explain what you read.',soon:'Coming soon',
+muslimTitle:'Welcome',muslimText:'The Muslim path: reading the Quran, and sharing the app with a friend in their language.',
+backTitle:'Welcome back',backText:'You have read {n} of {t}. Continue where you left off?',resume:'Continue',restart:'Start over',note:''},
+es:{name:'Muéstrame el Camino',home:'Inicio',foot:'Prototipo · textos en borrador, por revisar',introTitle:'Antes de empezar',introText:'Te haremos algunas preguntas cortas para mostrarte lo que más te conviene. No hay respuestas correctas ni incorrectas.',start:'Empezar',
+q1:'¿Eres musulmán?',q1a:['Sí','No','Estoy pensando en el Islam'],thinkTitle:'Nos alegra que estés aquí',thinkText:'Tómate tu tiempo, te acompañaremos paso a paso.',cont:'Continuar',
+q2:'¿Sabes algo sobre el Islam?',q2a:['Nada','Un poco','Mucho'],
+q3:'Lo que sabes del Islam, ¿lo escuchaste de los propios musulmanes o de otras personas que hablan de ellos?',q3a:['De los propios musulmanes','De otros (noticias, internet, gente)','De ambos','Casi no he escuchado nada'],
+q4:'¿Qué sientes hacia el Islam?',q4a:['Me gusta','Neutral','No me gusta'],
+feel:['Nos alegra. Empecemos juntos un viaje corto.','Gracias. Veamos juntos algunos hechos, y tú decides.','Gracias por tu sinceridad. Quizá has oído muchas cosas sobre el Islam. Leamos los hechos con calma, y tú decides.'],
+more:'¿Quieres saber más?',stage2Title:'Terminaste la primera etapa',stage2Text:'En la segunda etapa leerás el Corán por ti mismo, con pausas cortas que te explican lo que lees.',soon:'Próximamente',
+muslimTitle:'Bienvenido',muslimText:'El camino del musulmán: leer el Corán y compartir la app con un amigo en su idioma.',
+backTitle:'Bienvenido de nuevo',backText:'Has leído {n} de {t}. ¿Quieres continuar donde lo dejaste?',resume:'Continuar',restart:'Empezar de nuevo',note:'Traducción al español en preparación; por ahora en inglés.'},
+tl:{name:'Show Me The Way',home:'Simula',foot:'Prototype · draft pa ang mga teksto',introTitle:'Bago tayo magsimula',introText:'Magtatanong kami ng ilang maikling tanong para maipakita namin ang angkop sa iyo. Walang tama o maling sagot.',start:'Magsimula',
+q1:'Ikaw ba ay Muslim?',q1a:['Oo','Hindi','Pinag-iisipan ko ang Islam'],thinkTitle:'Natutuwa kami na narito ka',thinkText:'Huwag kang magmadali, sasamahan ka namin hakbang-hakbang.',cont:'Magpatuloy',
+q2:'May alam ka ba tungkol sa Islam?',q2a:['Wala','Kaunti','Marami'],
+q3:'Ang alam mo tungkol sa Islam, narinig mo ba ito mismo sa mga Muslim, o sa ibang tao na nagsasalita tungkol sa kanila?',q3a:['Mismo sa mga Muslim','Sa iba (balita, internet, ibang tao)','Pareho','Halos wala akong narinig'],
+q4:'Ano ang nararamdaman mo tungkol sa Islam?',q4a:['Gusto ko ito','Neutral','Hindi ko ito gusto'],
+feel:['Natutuwa kami. Simulan natin ang isang maikling paglalakbay.','Salamat. Tingnan natin ang ilang katotohanan, at ikaw ang magpapasya.','Salamat sa iyong katapatan. Maaaring marami kang narinig tungkol sa Islam. Basahin natin ang mga katotohanan nang mahinahon, at ikaw ang magpapasya.'],
+more:'Gusto mo bang malaman pa?',stage2Title:'Natapos mo ang unang yugto',stage2Text:'Sa ikalawang yugto, babasahin mo mismo ang Quran, na may maiikling paghinto na nagpapaliwanag ng iyong binabasa.',soon:'Malapit na',
+muslimTitle:'Maligayang pagdating',muslimText:'Ang landas ng Muslim: pagbasa ng Quran, at pagbabahagi ng app sa isang kaibigan sa kanyang wika.',
+backTitle:'Maligayang pagbabalik',backText:'Nabasa mo na ang {n} sa {t}. Ipagpatuloy kung saan ka huminto?',resume:'Ipagpatuloy',restart:'Magsimula muli',note:'Isinasalin pa sa Tagalog; sa Ingles muna sa ngayon.'}
+};
+const DA=[
+{q:'هل تعلم أن هناك ثلاث ديانات سماوية؟',a:['اليهودية والمسيحية والإسلام تُسمّى «الديانات السماوية»، وتُسمّى أيضاً «الإبراهيمية» لأنها كلها ترجع إلى النبي إبراهيم عليه السلام. أرسل الله موسى بالتوراة، وعيسى بالإنجيل، ومحمداً ﷺ بالقرآن.','فالله الذي يعبده المسلمون، والذي يسمّيه المسيحيون «الآب»، ويعبده اليهود، هو إله واحد: إله إبراهيم وموسى وعيسى.'],v:'وَإِلَٰهُنَا وَإِلَٰهُكُمْ وَاحِدٌ',r:'العنكبوت 46'},
+{q:'هل «الله» إله مختلف عن إله المسيحيين واليهود؟',a:['لا. «الله» هي الكلمة العربية لـ God. المسيحيون العرب يقولونها في صلواتهم، وهي مكتوبة في ترجمات الإنجيل العربية: «في البدء خلق الله السماوات والأرض».','فالله ليس إلهاً خاصاً بالمسلمين، بل هو خالق كل الناس.'],v:'قُلْ هُوَ اللَّهُ أَحَدٌ',r:'الإخلاص 1'},
+{q:'ما معنى كلمة «إسلام»؟',a:['«إسلام» تعني أن يُسلِّم الإنسان نفسه لله ويطيعه، وهي من نفس جذر كلمة «السلام».','لهذا يحيّي المسلمون بعضهم وغيرهم بقولهم «السلام عليكم».']},
+{q:'هل يؤمن المسلمون بعيسى عليه السلام؟',a:['نعم، ولا يكون المسلم مسلماً إن لم يؤمن به. عيسى عند المسلمين نبي عظيم، وُلد من مريم العذراء بلا أب، ويسمّيه القرآن «المسيح»، وأيّده الله بالمعجزات.'],v:'إِذْ قَالَتِ الْمَلَائِكَةُ يَا مَرْيَمُ إِنَّ اللَّهَ يُبَشِّرُكِ بِكَلِمَةٍ مِّنْهُ اسْمُهُ الْمَسِيحُ عِيسَى ابْنُ مَرْيَمَ',r:'آل عمران 45'},
+{q:'ماذا يقول الإسلام عن السيدة مريم؟',a:['مريم هي المرأة الوحيدة المذكورة باسمها في القرآن، وفيه سورة كاملة باسمها هي سورة مريم.','والقرآن يقول إن الله اختارها وطهّرها وفضّلها على كل نساء العالم.'],v:'يَا مَرْيَمُ إِنَّ اللَّهَ اصْطَفَاكِ وَطَهَّرَكِ وَاصْطَفَاكِ عَلَىٰ نِسَاءِ الْعَالَمِينَ',r:'آل عمران 42'},
+{q:'هل يؤمن المسلمون بموسى وإبراهيم ونوح؟',a:['نعم. المسلم يؤمن بكل الأنبياء: نوح وإبراهيم وموسى وداود وعيسى ومحمد عليهم السلام، ولا يفرّق بينهم.','وموسى هو أكثر نبي يُذكر اسمه في القرآن.'],v:'لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ',r:'البقرة 285'},
+{q:'هل يعبد المسلمون محمداً ﷺ؟',a:['لا. محمد ﷺ إنسان ونبي ورسول، والعبادة لله وحده.','ولهذا يرفض المسلمون تسميتهم «محمديين».'],v:'قُلْ إِنَّمَا أَنَا بَشَرٌ مِّثْلُكُمْ يُوحَىٰ إِلَيَّ',r:'الكهف 110'},
+{q:'هل يعبد المسلمون الكعبة؟',a:['لا. الكعبة بيت بناه إبراهيم وابنه إسماعيل لعبادة الله.','والمسلمون حول العالم يتجهون إليها في الصلاة حتى يكون اتجاههم واحداً، لا ليعبدوها.'],v:'وَإِذْ يَرْفَعُ إِبْرَاهِيمُ الْقَوَاعِدَ مِنَ الْبَيْتِ وَإِسْمَاعِيلُ',r:'البقرة 127'},
+{q:'من أين جاء القرآن؟',a:['القرآن كلام الله، أنزله على محمد ﷺ عن طريق الملاك جبريل خلال 23 سنة.','وما زال نصه العربي محفوظاً كما نزل، ويحفظه ملايين الناس عن ظهر قلب.'],v:'إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ',r:'الحجر 9'},
+{q:'هل كل المسلمين عرب؟',a:['لا. العرب نحو 20% فقط من مسلمي العالم. أكبر بلد مسلم من حيث العدد هو إندونيسيا، وفي الفلبين ملايين المسلمين، أغلبهم في جزيرة مينداناو.','ويعيش مسلمون في أمريكا اللاتينية وأوروبا وأفريقيا وكل مكان.']},
+{q:'كيف انتشر الإسلام في العالم؟',a:['خاضت دول إسلامية حروباً كما فعلت كل الدول في التاريخ، لكن الإسلام انتشر في مناطق كثيرة دون أي جيش.','وصل إلى إندونيسيا وماليزيا والفلبين وشرق أفريقيا مع التجار، فرأى الناس أخلاقهم وصدقهم ودخلوا فيه.']},
+{q:'هل يُجبر الإسلام الناس على الدخول فيه؟',a:['لا. الإيمان لا يصح بالإكراه، والقرآن يقول ذلك صراحة.','وعاشت مجتمعات مسيحية ويهودية قروناً طويلة في البلاد الإسلامية، وما زالت كنائسها قائمة حتى اليوم، مثل الأقباط في مصر.'],v:'لَا إِكْرَاهَ فِي الدِّينِ',r:'البقرة 256'},
+{q:'ما معنى «الجهاد»؟',a:['«الجهاد» معناه بذل الجهد. يشمل أن يجاهد الإنسان نفسه ليترك الخطأ، وأن يعمل الخير، ويشمل الدفاع عن النفس والوطن في الحرب.','وللحرب في الإسلام قواعد صارمة تمنع قتل النساء والأطفال وكل من لا يقاتل.']},
+{q:'هل يأمر الإسلام بقتل غير المسلمين؟',a:['لا. القتال في الإسلام فقط ضد من يقاتل المسلمين ويخرجهم من ديارهم.','أما كل من لا يعتدي عليهم، فالقرآن يأمر المسلم أن يحسن إليه ويعدل معه.'],v:'لَّا يَنْهَاكُمُ اللَّهُ عَنِ الَّذِينَ لَمْ يُقَاتِلُوكُمْ فِي الدِّينِ وَلَمْ يُخْرِجُوكُم مِّن دِيَارِكُمْ أَن تَبَرُّوهُمْ وَتُقْسِطُوا إِلَيْهِمْ',r:'الممتحنة 8'},
+{q:'ماذا يقول الإسلام عن قتل الأبرياء؟',a:['قتل إنسان بريء واحد في القرآن كأنه قتل للبشرية كلها، وإنقاذه كأنه إنقاذ للناس جميعاً.','فالإرهاب جريمة في الإسلام مهما ادّعى فاعله.'],v:'مَن قَتَلَ نَفْسًا بِغَيْرِ نَفْسٍ أَوْ فَسَادٍ فِي الْأَرْضِ فَكَأَنَّمَا قَتَلَ النَّاسَ جَمِيعًا وَمَنْ أَحْيَاهَا فَكَأَنَّمَا أَحْيَا النَّاسَ جَمِيعًا',r:'المائدة 32'},
+{q:'هل يضطهد الإسلام المرأة؟',a:['لا. الرجل والمرأة في الإسلام متساويان في القيمة الإنسانية وفي الأجر عند الله.','وأول من آمن بمحمد ﷺ كانت زوجته خديجة، وكانت تاجرة ناجحة.'],v:'أَنِّي لَا أُضِيعُ عَمَلَ عَامِلٍ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَىٰ',r:'آل عمران 195'},
+{q:'لماذا تلبس المسلمة الحجاب؟',a:['الحجاب عبادة تلتزم بها المسلمة طاعةً لله، وليس أمراً من زوج أو أب.','وهو ليس غريباً عن الديانات الأخرى: السيدة مريم تظهر في الصور المسيحية بغطاء الرأس، وكذلك الراهبات.']},
+{q:'هل تُجبر المرأة المسلمة على الزواج؟',a:['لا. موافقة المرأة شرط لصحة الزواج.','وجاءت امرأة إلى النبي ﷺ تشكو أن أباها زوّجها دون رضاها، فردّ النبي زواجها (صحيح البخاري).']},
+{q:'هل يحق للمرأة المسلمة أن تتعلم وتعمل وتملك؟',a:['نعم. طلب العلم فريضة على كل مسلم ومسلمة. وللمرأة مالها الخاص الذي لا يحق لزوجها أن يأخذه، وتحتفظ باسم عائلتها بعد الزواج.','وكانت خديجة زوجة النبي ﷺ من أنجح تجار مكة.']},
+{q:'كيف يعامل المسلم جاره ووالديه غير المسلمين؟',a:['بالإحسان. يأمر القرآن المسلم أن يبرّ والديه ويصاحبهما بالمعروف حتى لو لم يكونا مسلمين.','وأوصى النبي ﷺ بالجار كثيراً، فقال: «ما زال جبريل يوصيني بالجار».'],v:'وَصَاحِبْهُمَا فِي الدُّنْيَا مَعْرُوفًا',r:'لقمان 15'},
+{q:'ما هي الشريعة؟',a:['«الشريعة» معناها الطريق، وهي تشمل كل حياة المسلم: الصلاة والصيام والأخلاق والعائلة والتجارة الصادقة.','العقوبات جزء صغير منها، ولها شروط صعبة جداً قبل أن تُطبّق.']},
+{q:'هل يكره المسلمون المسيحيين واليهود؟',a:['لا. يسمّي القرآن المسيحيين واليهود «أهل الكتاب»، ويعلّم المسلم أن يعاملهم بالبرّ والعدل والمحبة.','وأباح الإسلام للمسلم أن يأكل من طعامهم وأن يتزوج من نسائهم (المائدة 5)، ولا يكون هذا مع من يكرههم.'],v:'وَلَتَجِدَنَّ أَقْرَبَهُم مَّوَدَّةً لِّلَّذِينَ آمَنُوا الَّذِينَ قَالُوا إِنَّا نَصَارَىٰ',r:'المائدة 82'}
+];
+const DE=[
+{q:'Did you know there are three heavenly religions?',a:['Judaism, Christianity and Islam are called the heavenly or Abrahamic religions, because they all go back to the Prophet Abraham. God sent Moses with the Torah, Jesus with the Gospel, and Muhammad ﷺ with the Quran.','The God whom Muslims worship, whom Christians call "the Father", and whom Jews worship, is one God: the God of Abraham, Moses and Jesus.'],vt:'"Our God and your God is One."',rt:'Quran 29:46'},
+{q:'Is "Allah" a different god from the God of Christians and Jews?',a:['No. "Allah" is simply the Arabic word for God. Arab Christians use it in their prayers, and Arabic Bibles read: "In the beginning Allah created the heavens and the earth."','God is not a god for Muslims only. He is the Creator of all people.'],vt:'"Say: He is God, the One."',rt:'Quran 112:1'},
+{q:'What does the word "Islam" mean?',a:['"Islam" means giving yourself to God and obeying Him. It comes from the same root as "salam", which means peace.','That is why Muslims greet each other, and everyone, with "As-salamu alaykum": peace be upon you.']},
+{q:'Do Muslims believe in Jesus?',a:['Yes. A Muslim is not a Muslim without believing in him. For Muslims, Jesus is a great prophet, born of the Virgin Mary without a father. The Quran calls him "the Messiah", and God supported him with miracles.'],vt:'"The angels said: O Mary, God gives you good news of a Word from Him, whose name is the Messiah, Jesus son of Mary."',rt:'Quran 3:45'},
+{q:'What does Islam say about Mary?',a:['Mary is the only woman named in the Quran, and a whole chapter carries her name: the chapter of Mary.','The Quran says God chose her, purified her, and honoured her above all the women of the world.'],vt:'"O Mary, God has chosen you, purified you, and chosen you above the women of all nations."',rt:'Quran 3:42'},
+{q:'Do Muslims believe in Moses, Abraham and Noah?',a:['Yes. A Muslim believes in all the prophets: Noah, Abraham, Moses, David, Jesus and Muhammad, peace be upon them, without making a difference between them.','Moses is the prophet named most often in the Quran.'],vt:'"We make no distinction between any of His messengers."',rt:'Quran 2:285'}
+];
+const POOL={ar:[1,3,2,21,4,5,6,8,7,9,10,11,12,13,14,19,15,16,17,18,20],en:[1,3,2,4,5]};
+const KEY='arini-v1';
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const app=document.getElementById('app');
+const fresh=()=>({lang:null,step:'lang',read:[],carry:null,cur:null,feel:0,choices:[]});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const loadSaved=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const L=()=>T[S.lang||'ar'];
+const isAr=()=>(S.lang||'ar')==='ar';
+const D=()=>isAr()?DA:DE;
+const pool=()=>isAr()?POOL.ar:POOL.en;
+const total=()=>pool().length+1;
+const chev='<svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function chrome(){
+  const lang=S.lang||'ar';
+  document.documentElement.lang=lang==='tl'?'fil':lang;
+  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.getElementById('brand').textContent=S.lang?L().name:'أرني الطريق · Show Me The Way';
+  document.getElementById('home').textContent='↺ '+L().home;
+  document.getElementById('foot').textContent=L().foot;
+  const inDoses=['dose','stage2'].includes(S.step);
+  document.getElementById('count').textContent=inDoses?S.read.length+' / '+total():'';
+  const p=inDoses?S.read.length/total():(S.step==='lang'?0:.04);
+  document.documentElement.style.setProperty('--p',p.toFixed(3));
+}
+function opt(label,act,val,cls){return '<button type="button" class="opt rv '+(cls||'')+'" data-act="'+act+'" data-v="'+val+'"><span>'+label+'</span>'+(cls?'':chev)+'</button>'}
+function stagger(){
+  let t=120;
+  app.querySelectorAll('.rv,.w').forEach(el=>{
+    el.style.animationDelay=t+'ms';
+    t+=el.classList.contains('w')?90:el.classList.contains('pause')?650:170;
+  });
+}
+function paint(html){
+  app.innerHTML='<section class="scr">'+html+'</section>';
+  stagger();chrome();fitVerse();
+}
+function fitVerse(){
+  const q=app.querySelector('.verse .q');if(!q)return;
+  q.style.fontSize='';q.style.whiteSpace='nowrap';
+  let fs=parseFloat(getComputedStyle(q).fontSize);
+  while(q.scrollWidth>q.clientWidth+1&&fs>15){fs-=1;q.style.fontSize=fs+'px'}
+  if(q.scrollWidth>q.clientWidth+1)q.style.whiteSpace='normal';
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitVerse);
+const fitObs=new ResizeObserver(()=>fitVerse());fitObs.observe(app);
+function go(step){
+  S.step=step;save();
+  const old=app.querySelector('.scr');
+  if(old&&!reduce){old.classList.add('out');setTimeout(render,380)}else render();
+}
+function choices(){
+  const r=new Set(S.read),out=[];
+  if(S.carry!=null&&!r.has(S.carry))out.push(S.carry);
+  for(const id of pool()){if(out.length>=2)break;if(!r.has(id)&&!out.includes(id))out.push(id)}
+  return out;
+}
+function render(){
+  const t=L();
+  switch(S.step){
+  case 'lang':
+    paint('<h1 class="rv">أرني الطريق</h1><p class="sub rv">Show Me The Way · Muéstrame el Camino</p><p class="small rv">اختر لغتك · Choose your language</p><div class="opts">'
+      +opt('العربية','lang','ar')+opt('English','lang','en')+opt('Español','lang','es')+opt('Tagalog','lang','tl')+'</div>');break;
+  case 'intro':
+    paint('<h2 class="rv">'+t.introTitle+'</h2><p class="rv">'+t.introText+'</p><div class="opts">'+opt(t.start,'to','q1','main')+'</div>');break;
+  case 'q1':
+    paint('<h2 class="rv">'+t.q1+'</h2><div class="opts">'+t.q1a.map((a,i)=>opt(a,'q1',i)).join('')+'</div>');break;
+  case 'think':
+    paint('<h2 class="rv">'+t.thinkTitle+'</h2><p class="rv">'+t.thinkText+'</p><div class="opts">'+opt(t.cont,'to','q2','main')+'</div>');break;
+  case 'q2':
+    paint('<h2 class="rv">'+t.q2+'</h2><div class="opts">'+t.q2a.map((a,i)=>opt(a,'to','q3')).join('')+'</div>');break;
+  case 'q3':
+    paint('<h2 class="rv">'+t.q3+'</h2><div class="opts">'+t.q3a.map((a,i)=>opt(a,'to','q4')).join('')+'</div>');break;
+  case 'q4':
+    paint('<h2 class="rv">'+t.q4+'</h2><div class="opts">'+t.q4a.map((a,i)=>opt(a,'feel',i)).join('')+'</div>');break;
+  case 'feel':
+    paint('<p class="rv" style="font:400 clamp(21px,5vw,25px)/1.7 Amiri,serif">'+t.feel[S.feel]+'</p><div class="opts">'+opt(t.cont,'begin',0,'main')+'</div>');break;
+  case 'dose':{
+    const d=D()[S.cur],ar=DA[S.cur];
+    let h=(t.note?'<p class="note rv">'+t.note+'</p>':'')+'<h2 class="rv">'+d.q+'</h2>'+d.a.map(x=>'<p class="rv">'+x+'</p>').join('');
+    if(ar.v){
+      h+='<div class="pause rv" aria-hidden="true"><i></i><i></i><i></i></div><div class="verse"><div class="q" lang="ar">'+(ws=>ws.map((w,k)=>'<span class="w">'+(k===0?'﴿':'')+w+(k===ws.length-1?'﴾':'')+'</span>').join(' '))(ar.v.split(' '))+'</div><div class="ref rv">'+(isAr()?ar.r:d.rt)+'</div>'+(isAr()?'':'<p class="vt rv">'+d.vt+'</p>')+'</div>';
+    }
+    const ch=choices();S.choices=ch;save();
+    if(ch.length)h+='<p class="more rv">'+t.more+'</p><div class="opts">'+ch.map(id=>opt(D()[id].q,'pick',id)).join('')+'</div>';
+    else h+='<div class="opts">'+opt(t.cont,'to','stage2','main')+'</div>';
+    paint(h);break;}
+  case 'stage2':
+    paint('<h2 class="rv">'+t.stage2Title+'</h2><p class="rv">'+t.stage2Text+'</p><p class="small rv">'+t.soon+'</p><div class="opts">'+opt(t.restart,'reset',0)+'</div>');break;
+  case 'muslim':
+    paint('<h2 class="rv">'+t.muslimTitle+'</h2><p class="rv">'+t.muslimText+'</p><p class="small rv">'+t.soon+'</p><div class="opts">'+opt(t.restart,'reset',0)+'</div>');break;
+  case 'back':
+    paint('<h2 class="rv">'+t.backTitle+'</h2><p class="rv">'+t.backText.replace('{n}',S.read.length).replace('{t}',total())+'</p><div class="opts">'+opt(t.resume,'resume',0,'main')+opt(t.restart,'reset',0)+'</div>');break;
+  }
+  app.focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const v=b.dataset.v,act=b.dataset.act;
+  if(act==='lang'){S.lang=v;go('intro')}
+  else if(act==='to')go(v);
+  else if(act==='q1')go(['muslim','q2','think'][+v]);
+  else if(act==='feel'){S.feel=+v;go('feel')}
+  else if(act==='begin'){S.read=[0];S.cur=0;S.carry=null;go('dose')}
+  else if(act==='pick'){const id=+v;const other=S.choices.find(x=>x!==id);S.carry=other===undefined?null:other;S.cur=id;S.read.push(id);go('dose')}
+  else if(act==='resume')go(S.resumeTo||'dose');
+  else if(act==='reset'){S=fresh();go('lang')}
+});
+document.getElementById('home').addEventListener('click',()=>{S=fresh();go('lang')});
+
+const stars=document.getElementById('stars');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let sh='';
+for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*560,r=.4+rnd()*1.3;sh+='<circle class="'+(i%3?'':'tw')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff6e0" opacity="'+(.35+rnd()*.6).toFixed(2)+'" style="animation-delay:'+(rnd()*4).toFixed(1)+'s"/>'}
+stars.innerHTML=sh;
+
+const saved=loadSaved();
+if(saved&&saved.lang&&['dose','q2','q3','q4','feel','think','intro','q1'].includes(saved.step)&&saved.read&&saved.read.length){S=saved;S.resumeTo=saved.step;S.step='back';render()}
+else if(saved&&saved.lang&&saved.step!=='lang'){S=saved;render()}
+else render();
+}
+</script>
+</body>
+</html>
