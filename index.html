@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أرني الطريق</title>
-<meta name="claude:search" content="A calm, interactive mobile app prototype that introduces Islam to people who know little about it. The visitor picks one of four languages, answers a few short questions, then reads short answers to common questions, each with a Quran verse revealed word by word. The background moves from a night sky to dawn as they read, with a glowing path and a rising sun.">
+<meta name="claude:search" content="A calm, interactive mobile app prototype set under a twinkling night sky with a crescent moon and shooting stars, that introduces Islam to people who know little about it. The visitor picks one of four languages, answers a few short questions, then reads short answers to common questions, each with a Quran verse revealed word by word. The background moves from a night sky to dawn as they read, with a glowing path and a rising sun.">
 <meta name="theme-color" content="#0a1430">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -18,7 +18,7 @@
 <style>
 /* VOICE hushed and tender: a quiet companion, never a sales pitch
    IDEA a night walk that ends at dawn: each answer read lights more of the path
-   PICTURE full-screen sky: stars, a faint 8-point star lattice, hills and a road that glows as the sun rises
+   PICTURE full-screen sky: twinkling stars, hills and a road that glows as the sun rises
    COLOUR deep night blue #0a1430 to dawn gold #f0b878, cream ink #f6efe2, gold accent #e8c27a
    TYPE Amiri for titles and verses, Noto Sans Arabic / Noto Sans for reading
    LAYOUT one calm column (max 560px) over the sky; on phones it fills the width */
@@ -28,7 +28,7 @@
 html,body{height:100%;margin:0}
 body{background:#0a1430;color:var(--ink);font:17px/1.75 "Noto Sans Arabic","Noto Sans",system-ui,sans-serif;overflow-x:clip}
 :lang(en) body,:lang(es) body,:lang(fil) body{font-family:"Noto Sans",system-ui,sans-serif;line-height:1.65}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.w{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,.w{opacity:1!important;transform:none!important}.map .ln{stroke-dashoffset:0!important}}
 </style>
 </head>
 <body>
@@ -37,25 +37,31 @@ body{background:#0a1430;color:var(--ink);font:17px/1.75 "Noto Sans Arabic","Noto
 #sky{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,color-mix(in oklab,#0a1430,#3b5aa0 calc(var(--p)*100%)) 0%,color-mix(in oklab,#14214a,#e9a873 calc(var(--p)*100%)) 72%,color-mix(in oklab,#1c2a55,#f6d39a calc(var(--p)*100%)) 100%)}
 #sky svg{position:absolute;inset:0;width:100%;height:100%}
 #stars{opacity:calc(1 - var(--p)*.92)}
-.tw{animation:tw 4s ease-in-out infinite}
-@keyframes tw{50%{opacity:.25}}
-#lattice{animation:breathe 14s ease-in-out infinite;transform-origin:200px 400px}
-@keyframes breathe{50%{transform:scale(1.04);opacity:.75}}
+.tw{opacity:var(--o);animation:tw var(--d) ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:var(--o)}50%{opacity:.08}}
 #sun{transform:translateY(calc((1 - var(--p))*330px))}
 #road-lit{stroke-dashoffset:calc((1 - var(--p))*600px)}
+#moon{opacity:calc(1 - var(--p)*1.4)}
+#meteor{stroke-dasharray:90 600;stroke-dashoffset:90;opacity:0}
+#meteor.go{animation:met 3.2s cubic-bezier(.25,.5,.35,1) forwards}
+@keyframes met{0%{stroke-dashoffset:90;opacity:0}10%{opacity:1}75%{opacity:.9}100%{stroke-dashoffset:-560;opacity:0}}
 </style>
 <div id="sky" aria-hidden="true">
+<svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMin slice">
+<defs>
+<mask id="cres"><circle cx="290" cy="66" r="15" fill="#fff"/><circle cx="297" cy="61" r="13" fill="#000"/></mask>
+<linearGradient id="metG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6e0" stop-opacity="0"/><stop offset="1" stop-color="#fff6e0"/></linearGradient>
+</defs>
+<g id="stars"></g>
+<g id="moon"><circle cx="290" cy="66" r="15" fill="#fff1c9" mask="url(#cres)"/></g>
+<path id="meteor" pathLength="600" d="M330 60 L120 200" fill="none" stroke="#fff6e0" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
 <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice">
 <defs>
-<pattern id="star8" width="56" height="56" patternUnits="userSpaceOnUse">
-<g fill="none" stroke="#e8c27a" stroke-width=".8"><rect x="16" y="16" width="24" height="24"/><rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)"/><circle cx="28" cy="28" r="5"/></g>
-</pattern>
 <radialGradient id="sunG"><stop offset="0" stop-color="#fff3d1"/><stop offset=".45" stop-color="#f6c978"/><stop offset="1" stop-color="#f6c978" stop-opacity="0"/></radialGradient>
 <linearGradient id="hillA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2850"/><stop offset="1" stop-color="#0d1630"/></linearGradient>
 <linearGradient id="hillB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121d3e"/><stop offset="1" stop-color="#070d22"/></linearGradient>
 </defs>
-<rect id="lattice" width="400" height="800" fill="url(#star8)" opacity=".07"/>
-<g id="stars"></g>
 <g id="sun"><circle cx="250" cy="560" r="120" fill="url(#sunG)" opacity=".9"/><circle cx="250" cy="560" r="34" fill="#fff1c9"/></g>
 <path d="M0 640 C70 600 130 615 200 628 C270 640 330 600 400 612 V800 H0Z" fill="url(#hillA)"/>
 <path d="M0 690 C90 660 160 700 240 684 C310 670 360 690 400 680 V800 H0Z" fill="url(#hillB)"/>
@@ -76,6 +82,7 @@ body{background:#0a1430;color:var(--ink);font:17px/1.75 "Noto Sans Arabic","Noto
 .scr.out{opacity:0;transform:translateY(-10px)}
 .rv{opacity:0;transform:translateY(12px);animation:up .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes up{to{opacity:1;transform:none}}
+@keyframes gl{0%,100%{color:#fbf2de;text-shadow:none}45%{color:#ffd98a;text-shadow:0 0 14px rgba(255,214,130,.55)}}
 h1,h2{font:700 clamp(25px,6vw,32px)/1.3 Amiri,serif;margin:0 0 14px;text-wrap:balance}
 h1{font-size:clamp(30px,8vw,40px);color:var(--gold)}
 p{margin:0 0 14px}
@@ -103,10 +110,20 @@ p{margin:0 0 14px}
 .pause i:nth-child(2){animation-delay:.2s}.pause i:nth-child(3){animation-delay:.4s}
 @keyframes dot{50%{opacity:1;transform:scale(1.3)}}
 .note{font-size:13px;color:var(--soft);border-inline-start:2px solid var(--gold);padding-inline-start:10px;margin-bottom:16px}
+.jr{background:none;border:1px solid rgba(232,194,122,.45);color:var(--gold);font:inherit;font-size:14px;border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.jr[hidden]{display:none}
+.map{width:100%;height:auto;display:block;margin:6px 0 10px}
+.map .st{cursor:pointer}
+.map .st:focus-visible{outline:none}
+.map .st:focus-visible circle:last-child{stroke:#fff;stroke-width:1.5}
+.map .ln{stroke-dasharray:300;stroke-dashoffset:300;animation:dr 1.2s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.map .new{transform-box:fill-box;transform-origin:center;animation:pp 1s ease-out}
+@keyframes pp{0%{transform:scale(0);opacity:0}60%{transform:scale(1.7);opacity:1}100%{transform:scale(1)}}
 .foot{max-width:560px;width:100%;margin:14px auto 0;text-align:center;font-size:13px;color:rgba(246,239,226,.6)}
 </style>
 <div class="shell">
-<header class="bar"><span class="brand" id="brand">أرني الطريق</span><div class="bar-r"><span id="count"></span><button type="button" id="home">↺</button></div></header>
+<header class="bar"><span class="brand" id="brand">أرني الطريق</span><div class="bar-r"><button type="button" class="jr" id="jr" hidden></button><span id="count"></span><button type="button" id="home">↺</button></div></header>
 <main id="app" tabindex="-1" aria-live="polite"></main>
 <p class="foot" id="foot">نسخة تجريبية · النصوص مسودة وتحتاج مراجعة</p>
 </div>
@@ -114,7 +131,7 @@ p{margin:0 0 14px}
 <script>
 {
 const T={
-ar:{name:'أرني الطريق',home:'البداية',foot:'نسخة تجريبية · النصوص مسودة وتحتاج مراجعة',introTitle:'قبل أن نبدأ',introText:'سنسألك بعض الأسئلة القصيرة لنعرض لك ما يناسبك. لا توجد إجابة صحيحة أو خاطئة.',start:'ابدأ',
+ar:{journey:'رحلتك',jhint:'كل نجمة جرعة قرأتها. اضغط على نجمة لتقرأها مرة أخرى.',backBtn:'رجوع',name:'أرني الطريق',home:'البداية',foot:'نسخة تجريبية · النصوص مسودة وتحتاج مراجعة',introTitle:'قبل أن نبدأ',introText:'سنسألك بعض الأسئلة القصيرة لنعرض لك ما يناسبك. لا توجد إجابة صحيحة أو خاطئة.',start:'ابدأ',
 q1:'هل أنت مسلم؟',q1a:['نعم','لا','أفكّر في الإسلام'],thinkTitle:'يسعدنا أنك هنا',thinkText:'خذ وقتك، وسنمشي معك خطوة خطوة.',cont:'متابعة',
 q2:'هل تعرف شيئاً عن الإسلام؟',q2a:['لا أعرف شيئاً','أعرف القليل','أعرف الكثير'],
 q3:'ما تعرفه عن الإسلام، هل سمعته من المسلمين أنفسهم أم سمعته عنهم من غيرهم؟',q3a:['من المسلمين أنفسهم','من غيرهم (الأخبار، الإنترنت، الناس)','من الاثنين','لم أسمع شيئاً تقريباً'],
@@ -123,7 +140,7 @@ feel:['هذا يسعدنا. لنبدأ معاً رحلة قصيرة.','شكرا�
 more:'تريد أن تعرف أكثر؟',stage2Title:'أتممت المرحلة الأولى',stage2Text:'في المرحلة الثانية ستقرأ من القرآن بنفسك، مع وقفات قصيرة تشرح لك ما تقرأ.',soon:'قريباً',
 muslimTitle:'مرحباً بك',muslimText:'مسار المسلم: قراءة القرآن، ومشاركة التطبيق مع صديق بلغته.',
 backTitle:'أهلاً بك من جديد',backText:'قرأت {n} من {t}. هل تريد أن تكمل من حيث توقفت؟',resume:'أكمل',restart:'ابدأ من جديد',note:''},
-en:{name:'Show Me The Way',home:'Start',foot:'Prototype · draft texts, to be reviewed',introTitle:'Before we start',introText:'We will ask you a few short questions to show you what suits you. There are no right or wrong answers.',start:'Start',
+en:{journey:'Your journey',jhint:'Each star is an answer you read. Tap a star to read it again.',backBtn:'Back',name:'Show Me The Way',home:'Start',foot:'Prototype · draft texts, to be reviewed',introTitle:'Before we start',introText:'We will ask you a few short questions to show you what suits you. There are no right or wrong answers.',start:'Start',
 q1:'Are you Muslim?',q1a:['Yes','No','I am thinking about Islam'],thinkTitle:'We are glad you are here',thinkText:'Take your time. We will walk with you step by step.',cont:'Continue',
 q2:'Do you know anything about Islam?',q2a:['Nothing','A little','A lot'],
 q3:'What you know about Islam: did you hear it from Muslims themselves, or about them from others?',q3a:['From Muslims themselves','From others (news, internet, people)','Both','I have hardly heard anything'],
@@ -132,7 +149,7 @@ feel:['That makes us happy. Let us begin a short journey together.','Thank you. 
 more:'Want to know more?',stage2Title:'You finished the first stage',stage2Text:'In the second stage you will read from the Quran yourself, with short pauses that explain what you read.',soon:'Coming soon',
 muslimTitle:'Welcome',muslimText:'The Muslim path: reading the Quran, and sharing the app with a friend in their language.',
 backTitle:'Welcome back',backText:'You have read {n} of {t}. Continue where you left off?',resume:'Continue',restart:'Start over',note:''},
-es:{name:'Muéstrame el Camino',home:'Inicio',foot:'Prototipo · textos en borrador, por revisar',introTitle:'Antes de empezar',introText:'Te haremos algunas preguntas cortas para mostrarte lo que más te conviene. No hay respuestas correctas ni incorrectas.',start:'Empezar',
+es:{journey:'Tu camino',jhint:'Cada estrella es una respuesta que leíste. Toca una estrella para leerla de nuevo.',backBtn:'Volver',name:'Muéstrame el Camino',home:'Inicio',foot:'Prototipo · textos en borrador, por revisar',introTitle:'Antes de empezar',introText:'Te haremos algunas preguntas cortas para mostrarte lo que más te conviene. No hay respuestas correctas ni incorrectas.',start:'Empezar',
 q1:'¿Eres musulmán?',q1a:['Sí','No','Estoy pensando en el Islam'],thinkTitle:'Nos alegra que estés aquí',thinkText:'Tómate tu tiempo, te acompañaremos paso a paso.',cont:'Continuar',
 q2:'¿Sabes algo sobre el Islam?',q2a:['Nada','Un poco','Mucho'],
 q3:'Lo que sabes del Islam, ¿lo escuchaste de los propios musulmanes o de otras personas que hablan de ellos?',q3a:['De los propios musulmanes','De otros (noticias, internet, gente)','De ambos','Casi no he escuchado nada'],
@@ -141,7 +158,7 @@ feel:['Nos alegra. Empecemos juntos un viaje corto.','Gracias. Veamos juntos alg
 more:'¿Quieres saber más?',stage2Title:'Terminaste la primera etapa',stage2Text:'En la segunda etapa leerás el Corán por ti mismo, con pausas cortas que te explican lo que lees.',soon:'Próximamente',
 muslimTitle:'Bienvenido',muslimText:'El camino del musulmán: leer el Corán y compartir la app con un amigo en su idioma.',
 backTitle:'Bienvenido de nuevo',backText:'Has leído {n} de {t}. ¿Quieres continuar donde lo dejaste?',resume:'Continuar',restart:'Empezar de nuevo',note:'Traducción al español en preparación; por ahora en inglés.'},
-tl:{name:'Show Me The Way',home:'Simula',foot:'Prototype · draft pa ang mga teksto',introTitle:'Bago tayo magsimula',introText:'Magtatanong kami ng ilang maikling tanong para maipakita namin ang angkop sa iyo. Walang tama o maling sagot.',start:'Magsimula',
+tl:{journey:'Iyong paglalakbay',jhint:'Bawat bituin ay sagot na nabasa mo. Pindutin ang bituin para basahin itong muli.',backBtn:'Bumalik',name:'Show Me The Way',home:'Simula',foot:'Prototype · draft pa ang mga teksto',introTitle:'Bago tayo magsimula',introText:'Magtatanong kami ng ilang maikling tanong para maipakita namin ang angkop sa iyo. Walang tama o maling sagot.',start:'Magsimula',
 q1:'Ikaw ba ay Muslim?',q1a:['Oo','Hindi','Pinag-iisipan ko ang Islam'],thinkTitle:'Natutuwa kami na narito ka',thinkText:'Huwag kang magmadali, sasamahan ka namin hakbang-hakbang.',cont:'Magpatuloy',
 q2:'May alam ka ba tungkol sa Islam?',q2a:['Wala','Kaunti','Marami'],
 q3:'Ang alam mo tungkol sa Islam, narinig mo ba ito mismo sa mga Muslim, o sa ibang tao na nagsasalita tungkol sa kanila?',q3a:['Mismo sa mga Muslim','Sa iba (balita, internet, ibang tao)','Pareho','Halos wala akong narinig'],
@@ -205,18 +222,22 @@ function chrome(){
   document.getElementById('brand').textContent=S.lang?L().name:'أرني الطريق · Show Me The Way';
   document.getElementById('home').textContent='↺ '+L().home;
   document.getElementById('foot').textContent=L().foot;
-  const inDoses=['dose','stage2'].includes(S.step);
+  const inDoses=['dose','stage2','journey'].includes(S.step);
+  const jb=document.getElementById('jr');jb.hidden=!(inDoses&&S.read.length>0&&S.step!=='journey');jb.textContent='✦ '+L().journey;
   document.getElementById('count').textContent=inDoses?S.read.length+' / '+total():'';
   const p=inDoses?S.read.length/total():(S.step==='lang'?0:.04);
   document.documentElement.style.setProperty('--p',p.toFixed(3));
 }
 function opt(label,act,val,cls){return '<button type="button" class="opt rv '+(cls||'')+'" data-act="'+act+'" data-v="'+val+'"><span>'+label+'</span>'+(cls?'':chev)+'</button>'}
 function stagger(){
-  let t=120;
+  let t=120,last=0;const ws=[];
   app.querySelectorAll('.rv,.w').forEach(el=>{
     el.style.animationDelay=t+'ms';
+    if(el.classList.contains('w')){ws.push([el,t]);last=t}
     t+=el.classList.contains('w')?90:el.classList.contains('pause')?650:170;
   });
+  const glow=last+1000;
+  ws.forEach(([el,d],i)=>{el.style.animation='up .8s ease '+d+'ms forwards, gl 1.3s ease-in-out '+(glow+i*75)+'ms 1'});
 }
 function paint(html){
   app.innerHTML='<section class="scr">'+html+'</section>';
@@ -272,6 +293,13 @@ function render(){
     if(ch.length)h+='<p class="more rv">'+t.more+'</p><div class="opts">'+ch.map(id=>opt(D()[id].q,'pick',id)).join('')+'</div>';
     else h+='<div class="opts">'+opt(t.cont,'to','stage2','main')+'</div>';
     paint(h);break;}
+  case 'journey':{
+    const P=i=>{const a=i*2.399+.6,r=26+Math.sqrt(i/21)*118;return[160+r*Math.cos(a),150+r*Math.sin(a)*.95]};
+    let g='';const n=S.read.length;
+    for(let i=n;i<total();i++){const[x,y]=P(i);g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="#fff6e0" opacity=".25"/>'}
+    S.read.forEach((id,i)=>{if(i>0){const[a,b]=P(i-1),[c,d]=P(i);g+='<line class="ln" style="animation-delay:'+(i*120)+'ms" x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="#e8c27a" stroke-opacity=".55" stroke-width="1"/>'}});
+    S.read.forEach((id,i)=>{if(!D()[id])return;const[x,y]=P(i);const last=i===n-1;g+='<g class="st" role="button" tabindex="0" data-act="star" data-v="'+id+'" aria-label="'+D()[id].q.replace(/"/g,'&quot;')+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="11" fill="#ffd98a" opacity=".16"/><circle class="'+(last?'new':'')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(last?4.6:3.6)+'" fill="#ffe3a3"/></g>'});
+    paint('<h2 class="rv">'+t.journey+'</h2><p class="small rv">'+t.jhint+'</p><svg class="map rv" viewBox="0 0 320 300" role="group" aria-label="'+t.journey+'">'+g+'</svg><p class="small rv">'+S.read.length+' / '+total()+'</p><div class="opts">'+opt(t.backBtn,'back',0)+'</div>');break;}
   case 'stage2':
     paint('<h2 class="rv">'+t.stage2Title+'</h2><p class="rv">'+t.stage2Text+'</p><p class="small rv">'+t.soon+'</p><div class="opts">'+opt(t.restart,'reset',0)+'</div>');break;
   case 'muslim':
@@ -283,23 +311,29 @@ function render(){
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 app.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-act]');if(!b)return;
+  const b=e.target.closest('[data-act]');if(!b)return;
   const v=b.dataset.v,act=b.dataset.act;
   if(act==='lang'){S.lang=v;go('intro')}
   else if(act==='to')go(v);
   else if(act==='q1')go(['muslim','q2','think'][+v]);
   else if(act==='feel'){S.feel=+v;go('feel')}
   else if(act==='begin'){S.read=[0];S.cur=0;S.carry=null;go('dose')}
-  else if(act==='pick'){const id=+v;const other=S.choices.find(x=>x!==id);S.carry=other===undefined?null:other;S.cur=id;S.read.push(id);go('dose')}
+  else if(act==='star'){S.cur=+v;go('dose')}
+  else if(act==='back')go(S.prev||'dose');
+  else if(act==='pick'){shoot();const id=+v;const other=S.choices.find(x=>x!==id);S.carry=other===undefined?null:other;S.cur=id;S.read.push(id);go('dose')}
   else if(act==='resume')go(S.resumeTo||'dose');
   else if(act==='reset'){S=fresh();go('lang')}
 });
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.st')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.getElementById('jr').addEventListener('click',()=>{S.prev=S.step;go('journey')});
+const met=document.getElementById('meteor');
+function shoot(){if(reduce)return;const x=200+Math.random()*160,y=20+Math.random()*120;met.setAttribute('d','M'+x.toFixed(0)+' '+y.toFixed(0)+' L'+(x-220).toFixed(0)+' '+(y+150).toFixed(0));met.classList.remove('go');void met.getBoundingClientRect();met.classList.add('go')}
 document.getElementById('home').addEventListener('click',()=>{S=fresh();go('lang')});
 
 const stars=document.getElementById('stars');
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 let sh='';
-for(let i=0;i<70;i++){const x=rnd()*400,y=rnd()*560,r=.4+rnd()*1.3;sh+='<circle class="'+(i%3?'':'tw')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff6e0" opacity="'+(.35+rnd()*.6).toFixed(2)+'" style="animation-delay:'+(rnd()*4).toFixed(1)+'s"/>'}
+for(let i=0;i<110;i++){const x=rnd()*400,y=rnd()*600,big=rnd()<.12,r=big?1.6+rnd()*1.1:.4+rnd()*1.1;sh+='<circle class="tw" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff6e0" style="--o:'+(big?.95:.35+rnd()*.55).toFixed(2)+';--d:'+(2.5+rnd()*4.5).toFixed(1)+'s;animation-delay:-'+(rnd()*6).toFixed(1)+'s"/>'}
 stars.innerHTML=sh;
 
 const saved=loadSaved();
